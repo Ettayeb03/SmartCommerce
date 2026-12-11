@@ -1,0 +1,176 @@
+{
+  "counts": {
+    "customers": 43,
+    "products": 10,
+    "orders": 603,
+    "order_items": 1204,
+    "customer_segments": 43,
+    "recommendations": 54,
+    "sales_predictions": 37,
+    "stream_events": 12,
+    "stream_windows": 1,
+    "alerts": 0
+  },
+  "demo": {
+    "orders": 592,
+    "customers": 43,
+    "items": 1193,
+    "revenue": 38775.1
+  },
+  "processes": {
+    "Import historique": [
+      {
+        "records": 1193,
+        "raw": 1193,
+        "rejected": 0,
+        "duplicates": 0,
+        "already_present": 0,
+        "accepted": 1193,
+        "reasons": {
+          "valide": 1193
+        },
+        "bronze": "7a3575590bd3bb95267471b7ce00b98ea60f9bae30a339595476d3f0e965fa11.csv",
+        "revision": "0a8a70f90bd0476082a0ec0ec40b4934"
+      },
+      {
+        "records": 0,
+        "raw": 1193,
+        "rejected": 0,
+        "duplicates": 0,
+        "already_present": 1193,
+        "accepted": 1193,
+        "reasons": {
+          "valide": 1193
+        },
+        "bronze": "7a3575590bd3bb95267471b7ce00b98ea60f9bae30a339595476d3f0e965fa11.csv",
+        "revision": "0a8a70f90bd0476082a0ec0ec40b4934"
+      }
+    ],
+    "Publication Silver et Gold": [
+      {
+        "records": 1193
+      }
+    ],
+    "MLlib K-Means RFM": [
+      {
+        "records": 43,
+        "k": 5,
+        "silhouette": 0.6050194777177498,
+        "reference": "2025-04-01",
+        "version": "38e54c8a784441c4876f52645d4fec2b"
+      }
+    ],
+    "MLlib ALS implicite": [
+      {
+        "precision": 0.38666666666666666,
+        "recall": 0.9222222222222223,
+        "ndcg": 0.8392754483948833,
+        "users": 15,
+        "k": 5,
+        "coverage": 1.0,
+        "records": 54,
+        "version": "599f6320ff6d4b7eae0ea431bf503592",
+        "cutoff": "2025-03-13 19:24:00"
+      }
+    ],
+    "MLlib prévision de la demande": [
+      {
+        "records": 7,
+        "level": "product_id",
+        "key": "P01",
+        "horizon": 7,
+        "winner": "linéaire",
+        "metrics": {
+          "naïf": {
+            "mae": 2.255639097744361,
+            "rmse": 2.919985580353726,
+            "wape": 0.5952380952380952,
+            "n": 133
+          },
+          "linéaire": {
+            "mae": 1.4912734338561855,
+            "rmse": 1.8491155429637134,
+            "wape": 0.3935304894898267,
+            "n": 133
+          },
+          "random_forest": {
+            "mae": 1.8667154883621524,
+            "rmse": 2.1192194845915147,
+            "wape": 0.49260547609556804,
+            "n": 133
+          },
+          "gbt": {
+            "mae": 2.6633145815466195,
+            "rmse": 3.5606056910109385,
+            "wape": 0.7028191256859134,
+            "n": 133
+          }
+        },
+        "cutoff": "2025-03-13",
+        "last_observation": "2025-03-31",
+        "version": "e5442a4c87e34909a4fcb035d3a1ebcb"
+      },
+      {
+        "records": 30,
+        "level": "category_id",
+        "key": "CAT-686e3f21c38ac02143",
+        "horizon": 30,
+        "winner": "linéaire",
+        "metrics": {
+          "naïf": {
+            "mae": 4.256140350877193,
+            "rmse": 6.068324431299696,
+            "wape": 0.4443223443223443,
+            "n": 570
+          },
+          "linéaire": {
+            "mae": 2.5496447281234063,
+            "rmse": 3.2106841058498734,
+            "wape": 0.26617170238650945,
+            "n": 570
+          },
+          "random_forest": {
+            "mae": 2.993785482736684,
+            "rmse": 3.8742514424543812,
+            "wape": 0.3125380449010824,
+            "n": 570
+          },
+          "gbt": {
+            "mae": 4.862015854607797,
+            "rmse": 7.38741934681539,
+            "wape": 0.507573083722792,
+            "n": 570
+          }
+        },
+        "cutoff": "2025-03-13",
+        "last_observation": "2025-03-31",
+        "version": "739ea0c6f956421d9127a4eae06e420b"
+      }
+    ],
+    "Scala GraphX": [
+      {
+        "input": "var/graph/58bdd9677b344b/input",
+        "output": "var/graph/58bdd9677b344b/results",
+        "version": "58bdd9677b344b",
+        "records": 53
+      }
+    ],
+    "Structured Streaming": [
+      {
+        "batch_id": 0,
+        "records": 8,
+        "rejected": 1,
+        "replayed": 1,
+        "alerts": 0
+      },
+      {
+        "batch_id": 1,
+        "records": 3,
+        "rejected": 0,
+        "replayed": 0,
+        "alerts": 0
+      }
+    ]
+  },
+  "database": "17.10"
+}

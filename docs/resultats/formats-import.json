@@ -1,0 +1,29 @@
+{
+  "json": {
+    "records": 3,
+    "raw": 5,
+    "rejected": 1,
+    "duplicates": 1,
+    "already_present": 0,
+    "accepted": 3,
+    "reasons": {
+      "quantité invalide": 1,
+      "valide": 4
+    },
+    "bronze": "202945e7a94cfc1559c1cc7a23b65eb6a4a298c6eacce043359da28bfe66bc1b.json",
+    "revision": "418383648e034cf6b7dfcb717194335d"
+  },
+  "parquet": {
+    "records": 1,
+    "raw": 1,
+    "rejected": 0,
+    "duplicates": 0,
+    "already_present": 0,
+    "accepted": 1,
+    "reasons": {
+      "valide": 1
+    },
+    "bronze": "8374cbc07732b536de83a28a4326770e410d3579b8c8b26bcdaea84c23e9c20c.parquet",
+    "revision": "ef1065435c9c4c0baf1cafb7c67589a7"
+  }
+}

@@ -1,0 +1,121 @@
+PLAN INITIAL
+== Parsed Logical Plan ==
+'Filter ('eligible AND ('quantity > 0))
++- Project [country#66, order_id#64, quantity#65, eligible#240]
+   +- Join Inner, (country#66 = country#243)
+      :- Relation [order_id#64,quantity#65,country#66] parquet
+      +- ResolvedHint (strategy=merge)
+         +- Project [country#243, (country#243 = Belgique) AS eligible#240]
+            +- Deduplicate [country#243]
+               +- Project [country#243]
+                  +- Relation [order_id#241,quantity#242,country#243] parquet
+
+== Analyzed Logical Plan ==
+country: string, order_id: string, quantity: int, eligible: boolean
+Filter (eligible#240 AND (quantity#65 > 0))
++- Project [country#66, order_id#64, quantity#65, eligible#240]
+   +- Join Inner, (country#66 = country#243)
+      :- Relation [order_id#64,quantity#65,country#66] parquet
+      +- ResolvedHint (strategy=merge)
+         +- Project [country#243, (country#243 = Belgique) AS eligible#240]
+            +- Deduplicate [country#243]
+               +- Project [country#243]
+                  +- Relation [order_id#241,quantity#242,country#243] parquet
+
+== Optimized Logical Plan ==
+Project [country#66, order_id#64, quantity#65, eligible#240]
++- Join Inner, (country#66 = country#243), rightHint=(strategy=merge)
+   :- Filter ((isnotnull(quantity#65) AND (quantity#65 > 0)) AND ((country#66 = Belgique) AND isnotnull(country#66)))
+   :  +- InMemoryRelation [order_id#64, quantity#65, country#66], StorageLevel(disk, memory, deserialized, 1 replicas)
+   :        +- *(1) ColumnarToRow
+   :           +- FileScan parquet [order_id#64,quantity#65,country#66] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/[PROJET]/v..., PartitionFilters: [], PushedFilters: [], ReadSchema: struct<order_id:string,quantity:int>
+   +- Aggregate [country#243], [country#243, (country#243 = Belgique) AS eligible#240]
+      +- Project [country#243]
+         +- Filter (isnotnull(country#243) AND (country#243 = Belgique))
+            +- InMemoryRelation [order_id#241, quantity#242, country#243], StorageLevel(disk, memory, deserialized, 1 replicas)
+                  +- *(1) ColumnarToRow
+                     +- FileScan parquet [order_id#64,quantity#65,country#66] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/[PROJET]/v..., PartitionFilters: [], PushedFilters: [], ReadSchema: struct<order_id:string,quantity:int>
+
+== Physical Plan ==
+AdaptiveSparkPlan isFinalPlan=false
++- Project [country#66, order_id#64, quantity#65, eligible#240]
+   +- SortMergeJoin [country#66], [country#243], Inner
+      :- Sort [country#66 ASC NULLS FIRST], false, 0
+      :  +- Exchange hashpartitioning(country#66, 4), ENSURE_REQUIREMENTS, [plan_id=208]
+      :     +- Filter (((isnotnull(quantity#65) AND (quantity#65 > 0)) AND (country#66 = Belgique)) AND isnotnull(country#66))
+      :        +- InMemoryTableScan [order_id#64, quantity#65, country#66], [isnotnull(quantity#65), (quantity#65 > 0), (country#66 = Belgique), isnotnull(country#66)]
+      :              +- InMemoryRelation [order_id#64, quantity#65, country#66], StorageLevel(disk, memory, deserialized, 1 replicas)
+      :                    +- *(1) ColumnarToRow
+      :                       +- FileScan parquet [order_id#64,quantity#65,country#66] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/[PROJET]/v..., PartitionFilters: [], PushedFilters: [], ReadSchema: struct<order_id:string,quantity:int>
+      +- Sort [country#243 ASC NULLS FIRST], false, 0
+         +- HashAggregate(keys=[country#243], functions=[], output=[country#243, eligible#240])
+            +- Exchange hashpartitioning(country#243, 4), ENSURE_REQUIREMENTS, [plan_id=204]
+               +- HashAggregate(keys=[country#243], functions=[], output=[country#243])
+                  +- Filter (isnotnull(country#243) AND (country#243 = Belgique))
+                     +- InMemoryTableScan [country#243], [isnotnull(country#243), (country#243 = Belgique)]
+                           +- InMemoryRelation [order_id#241, quantity#242, country#243], StorageLevel(disk, memory, deserialized, 1 replicas)
+                                 +- *(1) ColumnarToRow
+                                    +- FileScan parquet [order_id#64,quantity#65,country#66] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/[PROJET]/v..., PartitionFilters: [], PushedFilters: [], ReadSchema: struct<order_id:string,quantity:int>
+
+PLAN OPTIMISÉ
+== Parsed Logical Plan ==
+'Join UsingJoin(Inner, [country])
+:- Filter ((country#66 = Belgique) AND (quantity#65 > 0))
+:  +- Project [country#66, quantity#65]
+:     +- Relation [order_id#64,quantity#65,country#66] parquet
++- ResolvedHint (strategy=broadcast)
+   +- Project [country#247]
+      +- Filter eligible#240: boolean
+         +- Project [country#247, (country#247 = Belgique) AS eligible#240]
+            +- Deduplicate [country#247]
+               +- Project [country#247]
+                  +- Relation [order_id#245,quantity#246,country#247] parquet
+
+== Analyzed Logical Plan ==
+country: string, quantity: int
+Project [country#66, quantity#65]
++- Join Inner, (country#66 = country#247)
+   :- Filter ((country#66 = Belgique) AND (quantity#65 > 0))
+   :  +- Project [country#66, quantity#65]
+   :     +- Relation [order_id#64,quantity#65,country#66] parquet
+   +- ResolvedHint (strategy=broadcast)
+      +- Project [country#247]
+         +- Filter eligible#240: boolean
+            +- Project [country#247, (country#247 = Belgique) AS eligible#240]
+               +- Deduplicate [country#247]
+                  +- Project [country#247]
+                     +- Relation [order_id#245,quantity#246,country#247] parquet
+
+== Optimized Logical Plan ==
+Project [country#66, quantity#65]
++- Join Inner, (country#66 = country#247), rightHint=(strategy=broadcast)
+   :- Project [country#66, quantity#65]
+   :  +- Filter ((isnotnull(country#66) AND isnotnull(quantity#65)) AND ((country#66 = Belgique) AND (quantity#65 > 0)))
+   :     +- InMemoryRelation [order_id#64, quantity#65, country#66], StorageLevel(disk, memory, deserialized, 1 replicas)
+   :           +- *(1) ColumnarToRow
+   :              +- FileScan parquet [order_id#64,quantity#65,country#66] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/[PROJET]/v..., PartitionFilters: [], PushedFilters: [], ReadSchema: struct<order_id:string,quantity:int>
+   +- Aggregate [country#247], [country#247]
+      +- Project [country#247]
+         +- Filter (isnotnull(country#247) AND (country#247 = Belgique))
+            +- InMemoryRelation [order_id#245, quantity#246, country#247], StorageLevel(disk, memory, deserialized, 1 replicas)
+                  +- *(1) ColumnarToRow
+                     +- FileScan parquet [order_id#64,quantity#65,country#66] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/[PROJET]/v..., PartitionFilters: [], PushedFilters: [], ReadSchema: struct<order_id:string,quantity:int>
+
+== Physical Plan ==
+AdaptiveSparkPlan isFinalPlan=false
++- Project [country#66, quantity#65]
+   +- BroadcastHashJoin [country#66], [country#247], Inner, BuildRight, false, false
+      :- Filter (((isnotnull(country#66) AND isnotnull(quantity#65)) AND (country#66 = Belgique)) AND (quantity#65 > 0))
+      :  +- InMemoryTableScan [country#66, quantity#65], [isnotnull(country#66), isnotnull(quantity#65), (country#66 = Belgique), (quantity#65 > 0)]
+      :        +- InMemoryRelation [order_id#64, quantity#65, country#66], StorageLevel(disk, memory, deserialized, 1 replicas)
+      :              +- *(1) ColumnarToRow
+      :                 +- FileScan parquet [order_id#64,quantity#65,country#66] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/[PROJET]/v..., PartitionFilters: [], PushedFilters: [], ReadSchema: struct<order_id:string,quantity:int>
+      +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=243]
+         +- HashAggregate(keys=[country#247], functions=[], output=[country#247])
+            +- Exchange hashpartitioning(country#247, 4), ENSURE_REQUIREMENTS, [plan_id=240]
+               +- HashAggregate(keys=[country#247], functions=[], output=[country#247])
+                  +- Filter (isnotnull(country#247) AND (country#247 = Belgique))
+                     +- InMemoryTableScan [country#247], [isnotnull(country#247), (country#247 = Belgique)]
+                           +- InMemoryRelation [order_id#245, quantity#246, country#247], StorageLevel(disk, memory, deserialized, 1 replicas)
+                                 +- *(1) ColumnarToRow
+                                    +- FileScan parquet [order_id#64,quantity#65,country#66] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/[PROJET]/v..., PartitionFilters: [], PushedFilters: [], ReadSchema: struct<order_id:string,quantity:int>
