@@ -6,7 +6,7 @@ import streamlit as st
 from machine_learning.demand_forecasting import train
 from ui import export_button, intro, model_status, relational, run_action, trend
 
-intro("Prévisions de demande", "Comparez les modèles de prévision de quantités à 7 ou 30 jours.")
+intro("Prévisions de demande", "Comparez les modèles à 7 ou 30 jours sur l’historique importé.")
 a, b, c = st.columns([1, 2, 1])
 level = a.radio("Niveau", ("product_id", "category_id"),
                 format_func=lambda x: {"product_id": "Produit", "category_id": "Catégorie"}[x])
@@ -24,10 +24,10 @@ if st.session_state["role"] == "admin":
     run_action("Entraîner et prévoir", lambda: train(level, key, horizon), "forecast-train")
 actual_scope = "i.product_id" if level == "product_id" else "product.category_id"
 results = relational(f"""SELECT f.prediction_date,f.predicted_quantity,
-      COALESCE(f.actual_quantity, CASE WHEN f.prediction_date <= (SELECT MAX(SUBSTR(order_date,1,10)) FROM orders)
+      COALESCE(f.actual_quantity, CASE WHEN f.prediction_date <= (SELECT MAX(SUBSTR(order_date,1,10)) FROM orders WHERE source<>'stream-simulé')
         THEN COALESCE((SELECT SUM(i.quantity) FROM orders o
           JOIN order_items i ON o.order_id=i.order_id JOIN products product ON product.product_id=i.product_id
-          WHERE o.status='completed' AND i.quantity>0 AND {actual_scope}=?
+          WHERE o.status='completed' AND o.source<>'stream-simulé' AND i.quantity>0 AND {actual_scope}=?
           AND o.order_date>=f.prediction_date AND SUBSTR(o.order_date,1,10)=f.prediction_date),0) END) AS actual_quantity,
       f.model_name,f.generated_at
     FROM sales_predictions f WHERE f.{level}=? AND f.horizon=? ORDER BY f.prediction_date LIMIT ?""",

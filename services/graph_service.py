@@ -69,13 +69,18 @@ def publish_graph(version):
 
 
 def graph_frame(name, limit=250):
-    columns = {"vertices": ("degree", "pagerank"), "edges": ("weight",), "co_purchase": ("baskets",)}
-    if name not in columns:
+    schemas = {
+        "vertices": ("degree", "id LONG, label STRING, degree INT, pagerank DOUBLE, component LONG, weighted_degree LONG"),
+        "edges": ("weight", "origin STRING, target STRING, weight LONG"),
+        "co_purchase": ("baskets", "product_a STRING, product_b STRING, baskets LONG"),
+    }
+    if name not in schemas:
         raise ValueError("Résultat GraphX inconnu.")
     with connect() as db:
         version = db.meta("graph_version")
     if not version:
         return None
     path = directory("graph") / version / "results" / name
-    return (spark_session().read.option("header", True).option("inferSchema", True).csv(path.as_posix())
-            .orderBy(columns[name][0], ascending=False).limit(limit).toPandas())
+    field, schema = schemas[name]
+    return (spark_session().read.option("header", True).schema(schema).csv(path.as_posix())
+            .orderBy(field, ascending=False).limit(limit).toPandas())

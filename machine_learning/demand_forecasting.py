@@ -52,7 +52,9 @@ def train(field, key, horizon=30):
     if field not in {"product_id", "category_id"} or horizon not in {7, 30}:
         raise ValueError("Série ou horizon invalide.")
     with processing_log("MLlib prévision de la demande") as stats:
-        facts = current_facts()
+        # Live events are generated at the current date. Mixing them with an archival
+        # fixture would turn unobserved months into artificial zero sales.
+        facts = current_facts().where("source <> 'stream-simulé'")
         series, first, last = daily_series(facts, field, key)
         cutoff = first + timedelta(days=round((last - first).days * .8))
         features = feature_rows(series, horizon)
