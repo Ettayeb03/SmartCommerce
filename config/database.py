@@ -3,6 +3,7 @@ import json
 import sqlite3
 from datetime import datetime, timezone
 from uuid import uuid4
+from urllib.parse import unquote, urlsplit
 
 import pandas as pd
 
@@ -55,15 +56,27 @@ class Database:
         self.set_meta("revision", uuid4().hex)
 
 
+class DatabaseConfigurationError(ValueError):
+    pass
+
+
 @contextmanager
-def connect():
-    postgres = not DATABASE_URL.startswith("sqlite:")
+def connect(database_url=None):
+    url = DATABASE_URL if database_url is None else database_url
+    postgres = not url.startswith("sqlite:")
     if postgres:
         import psycopg
         from psycopg.rows import dict_row
-        connection = psycopg.connect(DATABASE_URL, row_factory=dict_row, connect_timeout=5)
+        if url.startswith(("postgresql://", "postgres://")):
+            password = urlsplit(url).password
+            if password is not None and unquote(password) in {"CHANGE_ME", "<mot-de-passe>"}:
+                raise DatabaseConfigurationError(
+                    "DATABASE_URL contient encore le mot de passe d’exemple. "
+                    "Exécutez python cli.py configure-db."
+                )
+        connection = psycopg.connect(url, row_factory=dict_row, connect_timeout=5)
     else:
-        file = DATABASE_URL.removeprefix("sqlite:///") or directory().joinpath("smartcommerce.db")
+        file = url.removeprefix("sqlite:///") or directory().joinpath("smartcommerce.db")
         connection = sqlite3.connect(file, timeout=30)
         connection.row_factory = sqlite3.Row
         connection.execute("PRAGMA foreign_keys=ON")
@@ -75,8 +88,8 @@ def connect():
         connection.close()
 
 
-def create_schema():
-    with connect() as db:
+def create_schema(database_url=None):
+    with connect(database_url) as db:
         if not db.postgres:
             db.execute("PRAGMA journal_mode=WAL")
         for filename in ("schema.sql", "seed.sql"):

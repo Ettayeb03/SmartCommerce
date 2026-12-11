@@ -2,14 +2,19 @@ import argparse
 import getpass
 import json
 from pathlib import Path
+from urllib.parse import quote
 
-from config.database import create_schema
+from config.database import DatabaseConfigurationError, create_schema
 
 
 def main():
     parser = argparse.ArgumentParser(description="Administration locale de SmartCommerce")
     commands = parser.add_subparsers(dest="action", required=True)
     commands.add_parser("init")
+    database = commands.add_parser("configure-db", help="Vérifier et enregistrer la connexion PostgreSQL locale")
+    database.add_argument("--db-user", default="smartcommerce")
+    database.add_argument("--database", default="smartcommerce")
+    database.add_argument("--port", type=int, default=5432)
     user = commands.add_parser("user")
     user.add_argument("username")
     user.add_argument("email")
@@ -38,7 +43,28 @@ def main():
     bench.add_argument("path", type=Path)
     bench.add_argument("--repeats", type=int, default=3)
     args = parser.parse_args()
-    create_schema()
+    if args.action == "configure-db":
+        from dotenv import set_key
+        from psycopg import Error
+        from config.settings import ROOT
+
+        password = getpass.getpass(f"Mot de passe PostgreSQL de {args.db_user} : ")
+        if not password or password in {"CHANGE_ME", "<mot-de-passe>"}:
+            parser.exit(1, "Saisissez le mot de passe PostgreSQL du rôle choisi.\n")
+        url = (f"postgresql://{quote(args.db_user, safe='')}:{quote(password, safe='')}"
+               f"@127.0.0.1:{args.port}/{quote(args.database, safe='')}")
+        try:
+            create_schema(url)
+        except Error:
+            parser.exit(1, "Connexion ou initialisation PostgreSQL refusée. "
+                        "Vérifiez le mot de passe, l’existence de la base et les droits du rôle.\n")
+        set_key(ROOT / ".env", "DATABASE_URL", url)
+        print("Connexion PostgreSQL vérifiée. Configuration enregistrée dans .env.")
+        return
+    try:
+        create_schema()
+    except DatabaseConfigurationError as error:
+        parser.exit(1, f"{error}\n")
     result = None
     if args.action == "user":
         from services.auth_service import add_user

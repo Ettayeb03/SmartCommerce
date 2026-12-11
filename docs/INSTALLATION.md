@@ -16,7 +16,7 @@ CREATE ROLE smartcommerce LOGIN;
 CREATE DATABASE smartcommerce OWNER smartcommerce;
 ```
 
-Renseignez `DATABASE_URL=postgresql://smartcommerce:<mot-de-passe>@127.0.0.1:5432/smartcommerce` dans `.env`. Encodez les caractères réservés du mot de passe pour une URL. `python cli.py init` applique `database/schema.sql` puis `database/seed.sql`. Le premier compte s’inscrit via `python cli.py user admin admin@example.test`. Pour SQLite, utilisez une base distincte avec `DATABASE_URL=sqlite:///` et `SC_DATA_DIR` adapté. La valeur par défaut, sans fichier `.env`, est une base de démonstration SQLite.
+Lancez `python cli.py configure-db` dans PowerShell et saisissez le mot de passe PostgreSQL de ce rôle. La commande vérifie la connexion avant d’enregistrer `.env` et encode les caractères réservés. Si vous indiquez `DATABASE_URL` manuellement dans `.env`, encodez les caractères réservés du mot de passe. `python cli.py init` applique `database/schema.sql` puis `database/seed.sql`. Le premier compte s’inscrit via `python cli.py user admin admin@example.test`. Pour SQLite, utilisez une base distincte avec `DATABASE_URL=sqlite:///` et `SC_DATA_DIR` adapté. La valeur par défaut, sans fichier `.env`, est une base de démonstration SQLite.
 
 ## Commandes
 

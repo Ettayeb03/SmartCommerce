@@ -13,10 +13,10 @@ python -m pip install -r requirements.txt
 Copy-Item .env.example .env
 ```
 
-Créez la base PostgreSQL et renseignez `DATABASE_URL` dans `.env`, puis exécutez :
+Créez le rôle et la base PostgreSQL selon le guide. La commande `configure-db` saisit le mot de passe et initialise la base :
 
 ```powershell
-python cli.py init
+python cli.py configure-db
 python cli.py user admin admin@example.test
 python cli.py demo
 python -m streamlit run app.py
