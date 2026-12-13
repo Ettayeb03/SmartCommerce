@@ -1,9 +1,61 @@
-.env
-var/
-.runtime/
-.venv/
+# Python
 __pycache__/
-.pytest_cache/
+*.pyc
+*.pyo
+.venv/
+venv/
+env/
+
+# Configuration sensible
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Datasets
+data/bronze/*
+data/silver/*
+data/gold/*
+data/streaming/*
+*.parquet
+*.csv
+*.xlsx
+
+# Machine Learning
+models/*
+*.pkl
+*.joblib
+
+# Apache Spark
+spark-warehouse/
+metastore_db/
+derby.log
+streaming/checkpoints/
+
+# Scala / GraphX
+target/
+.bsp/
+.metals/
+.idea/
+*.class
+*.jar
+
+# Logs
+logs/
+*.log
+
+# Jupyter
 .ipynb_checkpoints/
-graphx/target/
-graphx/project/target/
+
+# IDE
+.vscode/
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# macOS
+.DS_Store
+
+# Keep folder structure
+!.gitkeep

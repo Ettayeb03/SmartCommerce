@@ -1,0 +1,17 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "SmartCommerce (55433)",
+      "Group": "Servers",
+      "Host": "127.0.0.1",
+      "Port": 55433,
+      "Username": "smartcommerce",
+      "MaintenanceDB": "smartcommerce",
+      "SSLMode": "prefer",
+      "ConnectionParameters": {
+        "sslmode": "prefer",
+        "passfile": "C:\\Users\\BeeClick\\Desktop\\Projet Spark\\SmartCommerce\\var\\pgadmin-smartcommerce.pgpass"
+      }
+    }
+  }
+}

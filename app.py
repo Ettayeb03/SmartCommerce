@@ -1,3 +1,6 @@
+#python -m streamlit run app.py
+#http://127.0.0.1:8502
+
 import streamlit as st
 
 from config.database import create_schema
